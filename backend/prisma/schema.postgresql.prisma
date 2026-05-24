@@ -1,0 +1,193 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Rol {
+  id          Int       @id @default(autoincrement())
+  nombre      String    @unique
+  descripcion String?
+  usuarios    Usuario[]
+
+  @@map("roles")
+}
+
+model Negocio {
+  id            Int      @id @default(autoincrement())
+  nombre        String
+  slug          String   @unique
+  activo        Boolean  @default(true)
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  usuarios   Usuario[]
+  productos  Producto[]
+  clientes   Cliente[]
+  rutas      Ruta[]
+  ventas     Venta[]
+  preventas  PreVenta[]
+
+  @@map("negocios")
+}
+
+model Usuario {
+  id            Int      @id @default(autoincrement())
+  nombre        String
+  email         String   @unique
+  passwordHash  String   @map("password_hash")
+  rolId         Int      @map("rol_id")
+  negocioId     Int?     @map("negocio_id")
+  activo        Boolean  @default(true)
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  rol    Rol     @relation(fields: [rolId], references: [id])
+  negocio Negocio? @relation(fields: [negocioId], references: [id])
+  ventas Venta[]
+
+  @@map("usuarios")
+}
+
+model Producto {
+  id            Int      @id @default(autoincrement())
+  nombre        String
+  fotoUrl       String?  @map("foto_url")
+  precioCompra  Decimal  @map("precio_compra")
+  pctGanancia   Decimal  @map("pct_ganancia")
+  precioVenta   Decimal  @map("precio_venta")
+  stock         Int      @default(0)
+  categoria     String?
+  negocioId     Int?     @map("negocio_id")
+  activo        Boolean  @default(true)
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  detallesVenta          DetalleVenta[]
+  movimientosInventario  MovimientoInventario[]
+  negocio                Negocio? @relation(fields: [negocioId], references: [id])
+  detallesPreVenta       DetallePreVenta[]
+
+  @@map("productos")
+}
+
+model Cliente {
+  id            Int      @id @default(autoincrement())
+  nombre        String
+  telefono      String?
+  email         String?
+  direccion     String?
+  rutaId        Int?     @map("ruta_id")
+  negocioId     Int?     @map("negocio_id")
+  notas         String?
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  ventas Venta[]
+  ruta   Ruta?   @relation(fields: [rutaId], references: [id])
+  negocio Negocio? @relation(fields: [negocioId], references: [id])
+  preventas PreVenta[]
+
+  @@map("clientes")
+}
+
+model Ruta {
+  id            Int      @id @default(autoincrement())
+  nombre        String
+  zona          String?
+  empleado      String?
+  dia           String?
+  descripcion   String?
+  activa        Boolean  @default(true)
+  negocioId     Int?     @map("negocio_id")
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  clientes Cliente[]
+  negocio Negocio? @relation(fields: [negocioId], references: [id])
+
+  @@map("rutas")
+}
+
+model Venta {
+  id            Int      @id @default(autoincrement())
+  usuarioId     Int      @map("usuario_id")
+  clienteId     Int?     @map("cliente_id")
+  negocioId     Int?     @map("negocio_id")
+  clientRequestId String? @unique @map("client_request_id")
+  total         Decimal
+  gananciaTotal Decimal  @map("ganancia_total")
+  notas         String?
+  creadoEn      DateTime @default(now()) @map("creado_en")
+
+  usuario  Usuario        @relation(fields: [usuarioId], references: [id])
+  cliente  Cliente?       @relation(fields: [clienteId], references: [id])
+  negocio  Negocio?       @relation(fields: [negocioId], references: [id])
+  detalles DetalleVenta[]
+
+  @@map("ventas")
+}
+
+model PreVenta {
+  id            Int      @id @default(autoincrement())
+  negocioId     Int?     @map("negocio_id")
+  clienteId     Int?     @map("cliente_id")
+  nombreCliente String   @map("nombre_cliente")
+  telefono      String?
+  direccion     String?
+  notas         String?
+  estado        String   @default("PENDIENTE")
+  total         Decimal
+  creadoEn      DateTime @default(now()) @map("creado_en")
+  actualizadoEn DateTime @updatedAt @map("actualizado_en")
+
+  negocio  Negocio? @relation(fields: [negocioId], references: [id])
+  cliente  Cliente? @relation(fields: [clienteId], references: [id])
+  detalles DetallePreVenta[]
+
+  @@map("preventas")
+}
+
+model DetallePreVenta {
+  id           Int     @id @default(autoincrement())
+  preVentaId   Int     @map("preventa_id")
+  productoId   Int     @map("producto_id")
+  cantidad     Int
+  precioUnit   Decimal @map("precio_unit")
+
+  preventa PreVenta @relation(fields: [preVentaId], references: [id], onDelete: Cascade)
+  producto Producto @relation(fields: [productoId], references: [id])
+
+  @@map("detalle_preventas")
+}
+
+model DetalleVenta {
+  id           Int     @id @default(autoincrement())
+  ventaId      Int     @map("venta_id")
+  productoId   Int     @map("producto_id")
+  cantidad     Int
+  precioUnit   Decimal @map("precio_unit")
+  gananciaUnit Decimal @map("ganancia_unit")
+
+  venta    Venta    @relation(fields: [ventaId], references: [id], onDelete: Cascade)
+  producto Producto @relation(fields: [productoId], references: [id])
+
+  @@map("detalle_ventas")
+}
+
+model MovimientoInventario {
+  id           Int      @id @default(autoincrement())
+  productoId   Int      @map("producto_id")
+  tipo         String
+  cantidad     Int
+  referenciaId Int?     @map("referencia_id")
+  notas        String?
+  creadoEn     DateTime @default(now()) @map("creado_en")
+
+  producto Producto @relation(fields: [productoId], references: [id])
+
+  @@map("movimientos_inventario")
+}

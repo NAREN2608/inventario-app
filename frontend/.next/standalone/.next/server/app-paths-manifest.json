@@ -1,0 +1,18 @@
+{
+  "/_not-found": "app/_not-found.js",
+  "/catalogo/[slug]/page": "app/catalogo/[slug]/page.js",
+  "/offline/page": "app/offline/page.js",
+  "/login/page": "app/login/page.js",
+  "/page": "app/page.js",
+  "/admin/productos/[id]/editar/page": "app/admin/productos/[id]/editar/page.js",
+  "/admin/dashboard/page": "app/admin/dashboard/page.js",
+  "/admin/preventas/page": "app/admin/preventas/page.js",
+  "/admin/rutas/page": "app/admin/rutas/page.js",
+  "/admin/inventario/page": "app/admin/inventario/page.js",
+  "/admin/productos/nuevo/page": "app/admin/productos/nuevo/page.js",
+  "/admin/clientes/page": "app/admin/clientes/page.js",
+  "/admin/ventas/page": "app/admin/ventas/page.js",
+  "/trabajador/venta/page": "app/trabajador/venta/page.js",
+  "/trabajador/rutas/page": "app/trabajador/rutas/page.js",
+  "/trabajador/clientes/page": "app/trabajador/clientes/page.js"
+}

@@ -1,0 +1,36 @@
+# docker-compose.yml — Para desarrollo y producción
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: inventario-backend
+    ports:
+      - "4000:4000"
+    environment:
+      - DATABASE_URL=file:./prisma/dev.db
+      - JWT_SECRET=${JWT_SECRET:-cambiar_en_produccion}
+      - JWT_EXPIRES_IN=7d
+      - PORT=4000
+      - NODE_ENV=production
+      - UPLOAD_DIR=uploads
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/prisma/dev.db:/app/prisma/dev.db
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: inventario-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - BACKEND_URL=http://backend:4000
+      - NEXT_PUBLIC_API_URL=
+    depends_on:
+      - backend
+    restart: unless-stopped
